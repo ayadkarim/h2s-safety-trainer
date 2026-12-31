@@ -1,0 +1,1 @@
+{"description":"Bilingual (Arabic/English) H2S safety trainer: lessons, branching decision scenarios, gas detector simulator, final test and printable training certificate. Single HTML file, no server.","engines":{"node":">=14"},"license":"MIT","name":"h2s-safety-trainer","private":true,"scripts":{"test":"node test.js"},"version":"1.0.0"}

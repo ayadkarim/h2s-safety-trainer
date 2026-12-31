@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="H2S Safety Trainer — bilingual training-only simulator: lessons, branching scenarios, gas detector simulation, final test and printable training certificate.">
+<title>مدرب سلامة H2S | H2S Safety Trainer</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f1a2e; --card:#132238; --card2:#182c47; --line:#27405f;
+  --text:#eef4fb; --muted:#a9bccd; --accent:#ffb020; --accent2:#ffd166;
+  --ok:#2fbf71; --warn:#ffb020; --danger:#ff4d4d; --info:#38b6ff;
+  --radius:18px; --shadow:0 14px 36px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#1d3a5f 0,transparent 60%),radial-gradient(700px 420px at 0 0,#3a2a08 0,transparent 55%),var(--bg);color:var(--text);line-height:1.65;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--info)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 48px}
+header.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 4px 8px}
+.brand{display:flex;gap:14px;align-items:center;min-width:0}
+.logo{width:58px;height:58px;flex:0 0 58px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ffb020,#ff7a1a);color:#1a1200;font-weight:900;font-size:19px;box-shadow:var(--shadow);border:2px solid #ffd166}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:2px 0 0;font-size:15px}
+.langbtn,.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
+.langbtn:hover,.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(145deg,var(--accent),#ff8a00);color:#1a1200;border-color:#ffd166}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.alert{border:1px solid #7a4b00;background:linear-gradient(180deg,#2b1f05,#1d1604);color:#ffe1a1;border-radius:var(--radius);padding:14px 16px;margin:14px 0;display:flex;gap:12px;align-items:flex-start}
+.alert b{color:var(--accent2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:900;color:var(--accent2)}
+.stat .l{color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;position:sticky;top:0;z-index:20;background:rgba(11,18,32,.92);backdrop-filter:blur(10px);padding:10px 0}
+.tab{flex:1 1 140px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:12px 8px;font-weight:800;font-size:15px;cursor:pointer;min-height:48px}
+.tab[aria-selected="true"]{background:linear-gradient(145deg,#ffb020,#ff8a00);color:#1a1200;border-color:#ffd166}
+section.panel{display:none}
+section.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 8px;font-size:19px}
+.card .icon{font-size:26px}
+.card ul{margin:8px 0;padding-inline-start:20px;color:#dbe7f3}
+.card p{color:#dbe7f3;margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--accent2);margin-inline-end:6px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px;text-align:start;vertical-align:top}
+th{background:#0d1c31;color:var(--accent2)}
+.ppm{font-weight:900;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-inline-end:6px}
+.mnemonic{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mnemonic span{background:#0d1c31;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+.mnemonic b{color:var(--accent2)}
+/* scenarios */
+.scen-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.progress{height:12px;background:#0d1c31;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--accent));transition:width .35s}
+.timerbar{height:8px;background:#0d1c31;border-radius:999px;overflow:hidden;margin:8px 0 14px}
+.timerbar>i{display:block;height:100%;background:var(--info);transition:width .2s linear}
+.timerbar>i.low{background:var(--danger)}
+.context{background:#0d1c31;border-inline-start:5px solid var(--accent);border-radius:12px;padding:14px 16px;margin:12px 0}
+.choices{display:grid;gap:10px;margin-top:14px}
+.choice{text-align:start;width:100%;background:#0f2038;color:var(--text);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;cursor:pointer;line-height:1.6;min-height:52px}
+.choice:hover{border-color:var(--accent)}
+.choice:disabled{cursor:default;opacity:.92}
+.choice.correct{border-color:var(--ok);background:#0c2b1d}
+.choice.wrong{border-color:var(--danger);background:#331114}
+.feedback{border-radius:14px;padding:14px 16px;margin-top:14px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#0c2b1d;border:1px solid var(--ok)}
+.feedback.bad{background:#331114;border:1px solid var(--danger)}
+.feedback.neutral{background:#2b1f05;border:1px solid var(--warn)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.scorepill{background:#0d1c31;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800}
+.scorepill b{color:var(--accent2)}
+/* detector */
+.detector-wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.device{background:linear-gradient(180deg,#f5b301,#d99a00);color:#171106;border-radius:28px;padding:18px;box-shadow:var(--shadow);border:3px solid #8a6400;max-width:360px;margin:0 auto;width:100%}
+.device .brandline{display:flex;justify-content:space-between;font-weight:900;letter-spacing:.5px}
+.leds{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.led{width:20px;height:20px;border-radius:50%;background:#6b5a20;border:2px solid #574a18}
+.led.on-green{background:#2fbf71;box-shadow:0 0 16px #2fbf71}
+.led.on-amber{background:#ff8a00;box-shadow:0 0 18px #ff8a00}
+.led.on-red{background:#ff2222;box-shadow:0 0 22px #ff2222;animation:blink .45s infinite alternate}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+.screen{background:#101820;color:#b6ffce;border-radius:14px;padding:16px;text-align:center;border:3px inset #000;min-height:150px}
+.screen .gas{color:#8fb8a0;font-weight:800;letter-spacing:2px}
+.screen .reading{font-size:56px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.screen .unit{color:#8fb8a0;font-weight:700}
+.screen .state{font-weight:900;margin-top:6px}
+.screen.alarm-low{color:#ffe1a1}.screen.alarm-high,.screen.alarm-idlh{color:#ffb3b3}
+.device .btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.device .btns span{background:#171106;color:#ffd166;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px}
+label.ctl{display:block;margin:14px 0 4px;font-weight:800}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+select,input[type=text]{width:100%;background:#0d1c31;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;min-height:48px}
+.ctlval{color:var(--accent2);font-weight:900}
+.gauge{height:22px;border-radius:999px;overflow:hidden;display:flex;border:1px solid var(--line);margin:12px 0}
+.gauge div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:13px}
+canvas#trend{width:100%;height:130px;background:#0d1c31;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.action-box{border-radius:14px;padding:14px 16px;margin-top:14px;border:1px solid var(--line);background:#0d1c31}
+.action-box.low{border-color:var(--warn);background:#2b1f05}
+.action-box.high,.action-box.idlh{border-color:var(--danger);background:#331114}
+/* quiz + certificate */
+.q{margin-bottom:18px}
+.q h4{margin:0 0 10px;font-size:17px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#0f2038;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:6px;width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
+.opt.correct{border-color:var(--ok);background:#0c2b1d}
+.opt.wrong{border-color:var(--danger);background:#331114}
+.cert{background:#fffdf4;color:#1c2430;border:6px double #b8860b;border-radius:10px;padding:34px 26px;text-align:center;margin-top:18px;display:none}
+.cert.show{display:block}
+.cert h2{margin:0 0 4px;font-size:30px;color:#7a5a00}
+.cert .name{font-size:30px;font-weight:900;margin:16px 0 6px;border-bottom:2px solid #d9c27a;display:inline-block;padding:0 26px 6px;max-width:100%;overflow-wrap:anywhere}
+.cert .seal{width:86px;height:86px;margin:16px auto 4px;border-radius:50%;border:3px solid #b8860b;display:grid;place-items:center;font-weight:900;color:#7a5a00;background:radial-gradient(circle,#fff6d8,#f3df9e)}
+.cert small{color:#5a6472}
+footer{color:var(--muted);text-align:center;margin-top:34px;font-size:13px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.detector-wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  body{background:#fff}
+  header.top,nav.tabs,.alert,.stats,footer,.no-print{display:none!important}
+  section.panel{display:none!important}
+  section#panel-quiz{display:block!important}
+  #quizCard{display:none!important}
+  .cert{display:block!important;box-shadow:none;margin:0}
+  .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">H₂S</div>
+      <div>
+        <h1 id="appTitle"></h1>
+        <p class="sub" id="appSub"></p>
+      </div>
+    </div>
+    <button class="langbtn" id="langBtn" type="button"></button>
+  </header>
+
+  <div class="alert" role="note"><span aria-hidden="true">⚠️</span><div id="safetyBanner"></div></div>
+
+  <div class="stats" id="statsRow"></div>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section class="panel" id="panel-learn" role="tabpanel"></section>
+  <section class="panel" id="panel-scenarios" role="tabpanel"></section>
+  <section class="panel" id="panel-detector" role="tabpanel"></section>
+  <section class="panel" id="panel-quiz" role="tabpanel"></section>
+
+  <footer id="footerNote"></footer>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   H2S Safety Trainer — pure logic + data (testable in Node)
+   Training only. Not a substitute for accredited training or
+   site procedures. Exposure figures are widely published
+   general reference values; always follow your site limits.
+   ============================================================ */
+const ALARM_THRESHOLDS = { low: 10, high: 20, idlh: 100 };
+const DECISION_SECONDS = 30;
+const PASS_PERCENT = 80;
+
+function alarmLevel(ppm) {
+  const v = Number(ppm);
+  if (!isFinite(v) || v < 0) return "invalid";
+  if (v >= ALARM_THRESHOLDS.idlh) return "idlh";
+  if (v >= ALARM_THRESHOLDS.high) return "high";
+  if (v >= ALARM_THRESHOLDS.low) return "low";
+  return "normal";
+}
+function gradeQuiz(answers, quiz) {
+  let correct = 0;
+  quiz.forEach(function (q, i) { if (answers[i] === q.answer) correct++; });
+  const total = quiz.length;
+  const percent = total ? Math.round((correct / total) * 100) : 0;
+  return { correct: correct, total: total, percent: percent, passed: percent >= PASS_PERCENT };
+}
+function scenarioMaxScore(scenario) {
+  // Best achievable path: walk greedily by max points per node along best branch (DP over DAG).
+  const memo = {};
+  function best(nodeId, seen) {
+    if (memo[nodeId] !== undefined) return memo[nodeId];
+    if (seen[nodeId]) return 0;
+    seen[nodeId] = true;
+    const node = scenario.nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return 0;
+    let m = 0;
+    node.choices.forEach(function (c) {
+      const v = c.points + (c.next ? best(c.next, Object.assign({}, seen)) : 0);
+      if (v > m) m = v;
+    });
+    memo[nodeId] = m;
+    return m;
+  }
+  return best(scenario.nodes[0].id, {});
+}
+function validateScenarios(scenarios) {
+  const errors = [];
+  scenarios.forEach(function (s) {
+    if (!s.id || !s.title || !s.title.ar || !s.title.en) errors.push(s.id + ": missing bilingual title");
+    if (!s.context || !s.context.ar || !s.context.en) errors.push(s.id + ": missing bilingual context");
+    if (!Array.isArray(s.nodes) || s.nodes.length < 2) errors.push(s.id + ": needs >=2 branching nodes");
+    const ids = {};
+    (s.nodes || []).forEach(function (n) { ids[n.id] = true; });
+    (s.nodes || []).forEach(function (n) {
+      if (!n.prompt || !n.prompt.ar || !n.prompt.en) errors.push(s.id + "/" + n.id + ": missing prompt");
+      if (!Array.isArray(n.choices) || n.choices.length < 3) errors.push(s.id + "/" + n.id + ": needs >=3 choices");
+      let hasBest = false;
+      (n.choices || []).forEach(function (c, i) {
+        if (!c.text || !c.text.ar || !c.text.en) errors.push(s.id + "/" + n.id + " choice " + i + ": missing text");
+        if (!c.feedback || !c.feedback.ar || !c.feedback.en) errors.push(s.id + "/" + n.id + " choice " + i + ": missing feedback");
+        if (typeof c.points !== "number") errors.push(s.id + "/" + n.id + " choice " + i + ": points not a number");
+        if (c.points >= 10) hasBest = true;
+        if (c.next && !ids[c.next]) errors.push(s.id + "/" + n.id + " choice " + i + ": next '" + c.next + "' not found");
+      });
+      if (!hasBest) errors.push(s.id + "/" + n.id + ": no full-marks choice");
+    });
+  });
+  return errors;
+}
+
+const I18N = {
+  ar: {
+    title: "مدرب سلامة H2S", sub: "كبريتيد الهيدروجين — تعلّم، قرّر، وتدرّب على الكاشف",
+    langBtn: "English",
+    banner: "<b>حدود صريحة:</b> هذا مدرب تدريبي فقط. لا يغني عن تدريب معتمد ولا عن إجراءات موقعك وتصاريح العمل وخطة الطوارئ. الأرقام مرجعية عامة معروفة؛ حدود موقعك هي المعتمدة دائماً. عند أي إنذار حقيقي: أخلِ فوراً واتبع خطة الطوارئ.",
+    tabs: { learn: "📚 التعلّم", scenarios: "🧭 السيناريوهات", detector: "📟 محاكاة الكاشف", quiz: "🎓 الاختبار والشهادة" },
+    stats: { lessons: "دروس أساسية", scenarios: "سيناريو متفرع", questions: "سؤال بالاختبار", best: "أفضل نتيجة" },
+    noBest: "—",
+    scenIntro: "قرارات سريعة تحت ضغط الوقت: ٣٠ ثانية لكل قرار. اختيارك يغيّر مسار السيناريو. النقاط الكاملة للقرار الأسلم، وشرح بعد كل اختيار.",
+    startScenarios: "ابدأ السيناريوهات", restart: "إعادة من البداية", next: "التالي ←", finish: "عرض النتيجة",
+    scenarioOf: "سيناريو", score: "النقاط", timeLeft: "الوقت المتبقي",
+    timeoutTitle: "انتهى الوقت!", timeoutBody: "في تسرب H2S حقيقي، التردد خطر. القرار الآمن يُتخذ فوراً: ابتعد باتجاه عكس الريح (upwind) إلى نقطة التجمع وأبلغ.",
+    scenDoneTitle: "انتهت السيناريوهات", scenDoneBody: "راجع الشروحات، ثم جرّب محاكاة الكاشف والاختبار النهائي.",
+    bestSaved: "حُفظت أفضل نتيجة على هذا الجهاز.",
+    detTitle: "محاكاة كاشف غاز H2S", detIntro: "حرّك المتغيرات وشاهد القراءة بالـ ppm والإنذارات. نموذج تدريبي مبسّط: القراءة الحقيقية تعتمد على الموقع والتهوية وطبيعة التسرب — الكاشف الحقيقي هو الحكم.",
+    leak: "معدل التسرب", distance: "بعدك عن المصدر", wind: "سرعة الريح", windDir: "موقعك من الريح",
+    upwind: "عكس الريح (upwind) — الريح تدفع الغاز بعيداً عنك", crosswind: "جانبي (crosswind)", downwind: "مع الريح (downwind) — الغاز يأتي نحوك",
+    metres: "م", kmh: "كم/سا",
+    states: { normal: "طبيعي", low: "إنذار منخفض", high: "إنذار عالٍ", idlh: "خطر فوري على الحياة (IDLH)", invalid: "—" },
+    actions: {
+      normal: "✅ ضمن الطبيعي في هذه المحاكاة. استمر بالمراقبة، وابقَ منتبهاً لتغيّر الريح والقراءة.",
+      low: "🟠 إنذار منخفض (≥10 ppm): أوقف العمل، ابتعد عكس الريح، أبلغ المشرف/غرفة التحكم، ولا تعد إلا بإذن وبعد التأكد.",
+      high: "🔴 إنذار عالٍ (≥20 ppm): أخلِ فوراً عكس الريح إلى نقطة التجمع، فعّل الإنذار، ولا تحاول الإنقاذ دون BA وفريق مدرّب.",
+      idlh: "⛔ ≥100 ppm — خطر فوري على الحياة: إخلاء فوري. الدخول فقط بجهاز تنفس SCBA وفريق إنقاذ مدرّب ومجهّز. لا إنقاذ فردي أبداً."
+    },
+    sound: "صوت الإنذار", soundOn: "تشغيل الصوت", soundOff: "كتم الصوت",
+    trend: "منحنى القراءة (آخر ٦٠ ثانية تقريباً)",
+    bump: "اختبار سريع (Bump test)", bumpBody: "قبل الاستخدام: افحص الكاشف، عايره حسب تعليمات الشركة، واعمل bump test بالغاز المعروف. كاشف لم يُفحص = لا تعتمد عليه.",
+    quizTitle: "الاختبار النهائي", quizIntro: "١٥ سؤالاً. النجاح من ٨٠٪. عند النجاح تحصل على شهادة تدريبية للطباعة — شهادة إتمام تدريب داخلي، وليست شهادة معتمدة ولا تؤهّل وحدها للعمل في مناطق H2S.",
+    yourName: "اسمك كما يظهر على الشهادة", submitQuiz: "تصحيح الاختبار", retryQuiz: "إعادة الاختبار",
+    passed: "ناجح ✅", failed: "لم تنجح بعد — راجع الدروس وحاول مجدداً",
+    certTitle: "شهادة إتمام تدريب", certBody: "أتمّ بنجاح مدرب سلامة H2S التدريبي (دروس، سيناريوهات قرارات، محاكاة كاشف، واختبار نهائي) بنتيجة",
+    certDate: "التاريخ", certNote: "شهادة تدريبية داخلية فقط — لا تغني عن تدريب H2S معتمد ولا عن إجراءات الموقع وتصاريح العمل.",
+    printCert: "🖨️ طباعة الشهادة",
+    footer: "مدرب تدريبي مفتوح المصدر (MIT). يعمل دون خادم. أفضل نتيجة تُحفظ محلياً على جهازك فقط.",
+    correct: "قرار سليم", partial: "قرار جزئي", wrong: "قرار خطر"
+  },
+  en: {
+    title: "H2S Safety Trainer", sub: "Hydrogen sulfide — learn, decide, and practise with a detector",
+    langBtn: "العربية",
+    banner: "<b>Explicit limits:</b> This is a training aid only. It does not replace accredited training, your site procedures, permits to work, or the emergency plan. Figures are widely published general references; your site limits always govern. On any real alarm: evacuate immediately and follow the emergency plan.",
+    tabs: { learn: "📚 Learn", scenarios: "🧭 Scenarios", detector: "📟 Detector simulator", quiz: "🎓 Final test & certificate" },
+    stats: { lessons: "core lessons", scenarios: "branching scenarios", questions: "test questions", best: "best score" },
+    noBest: "—",
+    scenIntro: "Quick decisions under time pressure: 30 seconds per decision. Your choice changes the path. Full points for the safest decision, with an explanation after every choice.",
+    startScenarios: "Start scenarios", restart: "Restart", next: "Next →", finish: "See result",
+    scenarioOf: "Scenario", score: "Score", timeLeft: "Time left",
+    timeoutTitle: "Time's up!", timeoutBody: "In a real H2S release, hesitation is dangerous. The safe decision is immediate: move upwind to the muster point and report.",
+    scenDoneTitle: "Scenarios complete", scenDoneBody: "Review the explanations, then try the detector simulator and the final test.",
+    bestSaved: "Best score saved on this device.",
+    detTitle: "H2S gas detector simulator", detIntro: "Move the controls and watch the ppm reading and alarms. A simplified training model: real readings depend on location, ventilation and the release — the real detector is the judge.",
+    leak: "Leak rate", distance: "Your distance from source", wind: "Wind speed", windDir: "Your position vs wind",
+    upwind: "Upwind — wind pushes gas away from you", crosswind: "Crosswind", downwind: "Downwind — gas comes toward you",
+    metres: "m", kmh: "km/h",
+    states: { normal: "Normal", low: "Low alarm", high: "High alarm", idlh: "Immediately dangerous (IDLH)", invalid: "—" },
+    actions: {
+      normal: "✅ Normal in this simulation. Keep monitoring and stay alert to wind and reading changes.",
+      low: "🟠 Low alarm (≥10 ppm): stop work, move upwind, inform supervisor/control room, and do not return without permission and confirmation.",
+      high: "🔴 High alarm (≥20 ppm): evacuate immediately upwind to the muster point, raise the alarm, and never attempt rescue without BA and a trained team.",
+      idlh: "⛔ ≥100 ppm — immediately dangerous to life: evacuate now. Entry only with SCBA and a trained, equipped rescue team. Never a solo rescue."
+    },
+    sound: "Alarm sound", soundOn: "Sound on", soundOff: "Mute",
+    trend: "Reading trend (approx. last 60 seconds)",
+    bump: "Bump test", bumpBody: "Before use: inspect the detector, calibrate per manufacturer instructions, and bump test with known gas. An unchecked detector must not be relied on.",
+    quizTitle: "Final test", quizIntro: "15 questions. Pass mark 80%. Passing earns a printable training certificate — an internal training-completion certificate, not an accredited qualification, and it does not by itself qualify you to work in H2S areas.",
+    yourName: "Your name as it should appear on the certificate", submitQuiz: "Grade my test", retryQuiz: "Retake test",
+    passed: "Passed ✅", failed: "Not passed yet — review the lessons and try again",
+    certTitle: "Certificate of Training Completion", certBody: "has successfully completed the H2S Safety Trainer (lessons, decision scenarios, detector simulation and final test) with a score of",
+    certDate: "Date", certNote: "Internal training certificate only — it does not replace accredited H2S training, site procedures, or permits to work.",
+    printCert: "🖨️ Print certificate",
+    footer: "Open-source training aid (MIT). Works with no server. Your best score is stored only on this device.",
+    correct: "Safe decision", partial: "Partial decision", wrong: "Dangerous decision"
+  }
+};
+
+const LESSONS = [
+  { icon: "🧪", tag: { ar: "الخصائص", en: "Properties" },
+    title: { ar: "ما هو H2S؟", en: "What is H2S?" },
+    body: {
+      ar: ["غاز عديم اللون، أثقل من الهواء (كثافته النسبية ≈1.19) فيتجمع في الحفر والأماكن المنخفضة والمغلقة.",
+           "رائحة بيض فاسد بتركيزات منخفضة — لكن حاسة الشم تُشلّ بسرعة (إجهاد الشم)، فاختفاء الرائحة لا يعني زوال الخطر أبداً.",
+           "قابل للاشتعال (مدى انفجار تقريبي 4.3%–46% بالحجم) وسام جداً حتى بتركيزات صغيرة بالـ ppm.",
+           "يوجد في النفط والغاز الخام، المياه الحامضة، المجاري، وخزانات وحفر آبار النفط والغاز."],
+      en: ["A colourless gas, heavier than air (relative density ≈1.19), so it collects in pits, low spots and confined spaces.",
+           "Rotten-egg smell at low concentrations — but smell is quickly paralysed (olfactory fatigue), so a disappearing smell never means the danger is gone.",
+           "Flammable (approx. explosive range 4.3%–46% by volume) and highly toxic even at small ppm concentrations.",
+           "Found in crude oil and gas, sour water, sewers, and oil & gas tanks, pits and well areas."] } },
+  { icon: "📏", tag: { ar: "حدود التعرض", en: "Exposure limits" },
+    title: { ar: "حدود التعرض العامة المعروفة", en: "Widely published exposure limits" },
+    body: {
+      ar: ["الأرقام التالية مرجعية عامة من جهات معروفة؛ حد موقعك المعتمد هو الحكم دائماً وقد يكون أشد.",
+           "لا يوجد تركيز «آمن للتجربة»: أي إنذار يعني تصرفاً فورياً حسب خطة الموقع."],
+      en: ["The figures below are general references from well-known bodies; your site's approved limit always governs and may be stricter.",
+           "There is no concentration that is 'safe to test': any alarm means immediate action per the site plan."] },
+    table: [
+      { src: "ACGIH TLV", val: "1 ppm TWA · 5 ppm STEL", note: { ar: "متوسط ٨ ساعات / قصير المدى", en: "8-hour average / short-term" } },
+      { src: "NIOSH REL", val: "10 ppm ceiling (10 min)", note: { ar: "سقف لا يُتجاوز", en: "Ceiling, do not exceed" } },
+      { src: "OSHA PEL", val: "20 ppm ceiling · 50 ppm peak", note: { ar: "ذروة ١٠ دقائق مرة واحدة بشروط", en: "10-min peak once, under conditions" } },
+      { src: "NIOSH IDLH", val: "100 ppm", note: { ar: "خطر فوري على الحياة أو الصحة", en: "Immediately dangerous to life or health" } }
+    ] },
+  { icon: "📟", tag: { ar: "الكشف", en: "Detection" },
+    title: { ar: "الكشف والمراقبة", en: "Detection & monitoring" },
+    body: {
+      ar: ["كاشف شخصي مُعاير ومفحوص (bump test) قبل كل وردية، يُلبس قرب منطقة التنفس لا بالجيب.",
+           "كاشفات ثابتة حول المعدات، واتجاه الريح (windsock) واضح ومرئي دائماً.",
+           "إنذار منخفض شائع عند 10 ppm وعالٍ عند 15–20 ppm حسب إعداد الموقع — اعرف إعداد موقعك.",
+           "لا تعتمد على الأنف أبداً: الشم يُشلّ، والكاشف هو الحكم الوحيد."],
+      en: ["A calibrated, bump-tested personal detector every shift, worn near the breathing zone — not in a pocket.",
+           "Fixed detectors around equipment, and a clearly visible windsock at all times.",
+           "Low alarm commonly at 10 ppm and high at 15–20 ppm depending on site settings — know your site's settings.",
+           "Never rely on your nose: smell is paralysed; the detector is the only judge."] } },
+  { icon: "🎭", tag: { ar: "التنفس", en: "Breathing apparatus" },
+    title: { ar: "أجهزة التنفس BA / SCBA", en: "Breathing apparatus BA / SCBA" },
+    body: {
+      ar: ["الهروب: قناع هروب (escape set) للخروج فقط، لا للدخول أو الإنقاذ.",
+           "الدخول والإنقاذ: SCBA بضغط موجب، بفريق مدرّب، ومراقب خارجي، واتصال، وخطة إنقاذ — لا دخول فردي أبداً.",
+           "افحص الضغط والقناع والإحكام قبل الاستخدام، وتدرّب على اللبس السريع دون النظر.",
+           "كمامة غبار أو قناع نصف وجه بفلتر لا يحمي من H2S إطلاقاً."],
+      en: ["Escape: an escape set is for getting out only — never for entry or rescue.",
+           "Entry and rescue: positive-pressure SCBA, trained team, outside attendant, communications and a rescue plan — never solo entry.",
+           "Check pressure, mask and seal before use, and practise donning quickly without looking.",
+           "A dust mask or half-face filter respirator gives no protection against H2S at all."] } },
+  { icon: "🌬️", tag: { ar: "الريح والتجمع", en: "Wind & muster" },
+    title: { ar: "اتجاه الريح ونقطة التجمع", en: "Wind direction & muster point" },
+    body: {
+      ar: ["عند الإنذار: تحرك عكس الريح (upwind) أو جانبياً أولاً ثم عكس الريح، بعيداً عن المصدر.",
+           "توجّه إلى نقطة التجمع المحددة (muster point) وابقَ هناك لعدّ الأفراد (headcount).",
+           "لا تعبر منطقة منخفضة أو حفرة في طريقك؛ الغاز الأثقل يتجمع هناك.",
+           "اعرف نقطتي تجمع بديلتين على الأقل حسب اتجاه الريح قبل بدء العمل."],
+      en: ["On alarm: move upwind, or crosswind first then upwind, away from the source.",
+           "Go to the designated muster point and stay there for the headcount.",
+           "Never cross a low area or pit on your way; the heavier gas collects there.",
+           "Know at least two alternative muster points for different wind directions before starting work."] } },
+  { icon: "🛟", tag: { ar: "الإنقاذ", en: "Rescue" },
+    title: { ar: "الإنقاذ دون تعريض النفس", en: "Rescue without becoming a victim" },
+    body: {
+      ar: ["أغلب وفيات H2S هي منقذون غير مجهزين دخلوا خلف زميل ساقط. لا تكن الضحية الثانية.",
+           "فعّل الإنذار، أبلغ، وامنع الآخرين من الدخول. الإنقاذ من الخارج بحبل/رافعة إن أمكن دون دخول.",
+           "الدخول فقط بـ SCBA وفريق إنقاذ مدرّب ومجهز وبإذن قائد الحادث.",
+           "بعد الإخراج لهواء نقي: إسعاف أولي وطلب طبي فوري، ومراقبة لأن الأعراض قد تتأخر."],
+      en: ["Most H2S deaths are unequipped rescuers who went in after a fallen colleague. Do not become the second victim.",
+           "Raise the alarm, report, and stop others entering. Rescue from outside with rope/retrieval if possible without entry.",
+           "Entry only with SCBA, a trained equipped rescue team, and incident-commander authorisation.",
+           "Once in fresh air: first aid, immediate medical help, and monitoring because symptoms can be delayed."] } }
+];
+
+/* Branching scenarios: choice.next selects the following node (null = scenario ends). */
+function ch(ar, en, points, fbAr, fbEn, next) {
+  return { text: { ar: ar, en: en }, points: points, feedback: { ar: fbAr, en: fbEn }, next: next || null };
+}
+function nd(id, ar, en, choices) { return { id: id, prompt: { ar: ar, en: en }, choices: choices }; }
+function sc(id, tAr, tEn, cAr, cEn, nodes) {
+  return { id: id, title: { ar: tAr, en: tEn }, context: { ar: cAr, en: cEn }, nodes: nodes };
+}
+
+const SCENARIOS = [
+sc("s01","إنذار منخفض أثناء فك فلنجة","Low alarm while breaking a flange",
+  "أنت تفك فلنجة على خط غاز حامض بتصريح عمل. كاشفك الشخصي يطلق إنذاراً منخفضاً: 12 ppm ويرتفع ببطء.",
+  "You are breaking a flange on a sour gas line under a permit. Your personal detector gives a low alarm: 12 ppm and slowly rising.",
+  [ nd("a","ماذا تفعل الآن؟","What do you do now?",[
+      ch("أوقف العمل، ابتعد عكس الريح، وأبلغ المشرف","Stop work, move upwind, and inform the supervisor",10,"صحيح. الإنذار المنخفض يعني توقفاً وإخلاءً من المنطقة وإبلاغاً — لا إنهاء للبرغي الأخير.","Correct. A low alarm means stop, clear the area and report — not finishing the last bolt.","b"),
+      ch("أنهي فك البرغي الأخير بسرعة ثم أبتعد","Quickly finish the last bolt, then move away",2,"خطر. القراءة ترتفع؛ ثوانٍ إضافية قرب المصدر قد ترفع التعرض كثيراً.","Dangerous. The reading is rising; extra seconds at the source can raise exposure sharply.","c"),
+      ch("أكمل العمل؛ 12 ppm ليست خطيرة","Keep working; 12 ppm is not dangerous",0,"خطأ قاتل. 12 ppm فوق حدود مرجعية معروفة والاتجاه صاعد؛ الإنذار وُضع للتصرف لا للتجاهل.","A fatal error. 12 ppm is above well-known reference limits and trending up; alarms exist to be acted on.","c") ]),
+    nd("b","أنت الآن عكس الريح بأمان. زميلك ما زال قرب الفلنجة ولم يسمع الإنذار. ماذا تفعل؟","You are safe upwind. Your colleague is still near the flange and has not heard the alarm. What do you do?",[
+      ch("أناديه بصوت عالٍ وأشير له بالابتعاد عكس الريح، وأفعّل الإنذار العام","Shout and signal him to move upwind, and activate the general alarm",10,"صحيح. التحذير من موقع آمن + إنذار عام، دون العودة لمنطقة الخطر.","Correct. Warn from a safe position plus raise the general alarm, without re-entering the danger area.",null),
+      ch("أعود إليه وأسحبه من ذراعه","Go back and pull him by the arm",0,"لا. العودة دون BA قد تصنع ضحيتين. حذّر من بعيد وفعّل الإنذار.","No. Going back without BA can make two victims. Warn from a distance and raise the alarm.",null),
+      ch("أنتظر حتى ينتهي ثم أخبره","Wait until he finishes, then tell him",0,"لا. كل ثانية تعرّض إضافية له. التحذير الفوري واجب.","No. Every second is more exposure for him. Immediate warning is a duty.",null) ]),
+    nd("c","القراءة الآن 28 ppm وبدأت تشعر بصداع وحرقة بالعينين. ماذا تفعل؟","The reading is now 28 ppm and you feel a headache and burning eyes. What do you do?",[
+      ch("أخلي فوراً عكس الريح إلى نقطة التجمع وأطلب تقييماً طبياً","Evacuate immediately upwind to the muster point and request medical assessment",10,"صحيح، لكن متأخراً: كان يجب الإخلاء عند أول إنذار. الأعراض تعني تعرضاً يستحق تقييماً طبياً ومراقبة.","Correct, but late: evacuation was due at the first alarm. Symptoms mean exposure needing medical assessment and monitoring.",null),
+      ch("أجلس قليلاً لأرتاح ثم أكمل","Sit down to rest a little, then continue",0,"لا. الجلوس في منطقة ملوثة يزيد التعرض وقد يفقدك الوعي.","No. Sitting in a contaminated area increases exposure and may cause collapse.",null),
+      ch("أضع كمامة غبار وأكمل","Put on a dust mask and continue",0,"لا. كمامة الغبار لا تحمي من H2S إطلاقاً.","No. A dust mask gives no protection against H2S at all.",null) ]) ]),
+
+sc("s02","اختفت رائحة البيض الفاسد","The rotten-egg smell disappeared",
+  "عند دخولك منطقة خزانات شممت رائحة بيض فاسد قوية، وبعد دقيقة اختفت الرائحة تماماً. كاشفك لم يصدر إنذاراً بعد.",
+  "Entering a tank area you smelled strong rotten eggs, and after a minute the smell vanished completely. Your detector has not alarmed yet.",
+  [ nd("a","ما تفسيرك وتصرفك؟","What is your interpretation and action?",[
+      ch("قد يكون إجهاد شم؛ أبتعد عكس الريح وأتحقق بالكاشف وأبلغ","It may be olfactory fatigue; I move upwind, verify with the detector and report",10,"صحيح. اختفاء الرائحة علامة خطر معروفة: الشم يُشلّ. الكاشف والابتعاد هما الحكم.","Correct. A vanishing smell is a known danger sign: smell is paralysed. The detector and distance are the judge.","b"),
+      ch("زال الخطر لأن الرائحة اختفت؛ أكمل طريقي","The danger is gone since the smell vanished; I continue",0,"خطأ كلاسيكي قاتل. إجهاد الشم يحدث حتى بتركيزات خطيرة.","A classic fatal error. Olfactory fatigue occurs even at dangerous concentrations.","c"),
+      ch("أشمّ بعمق أكثر للتأكد","I sniff more deeply to make sure",0,"لا أبداً. الاستنشاق العميق يزيد جرعتك ولا يعطي قياساً.","Never. Deep sniffing increases your dose and gives no measurement.","c") ]),
+    nd("b","من موقع آمن، كاشفك يقرأ 3 ppm ثابتة. المشرف يقول: عد وأكمل الجولة. ماذا تفعل؟","From a safe spot your detector reads a steady 3 ppm. The supervisor says: go back and finish the round. What do you do?",[
+      ch("أوضح أن الرائحة القوية ثم اختفاءها يستحق تحقيقاً، وأطلب فحص مصدر قبل العودة","I explain the strong-then-gone smell needs investigation and ask for a source check before returning",10,"صحيح. قراءة منخفضة عند موقعك لا تنفي تركيزاً عالياً قرب المصدر أو في منخفض.","Correct. A low reading at your spot does not rule out a high concentration near the source or in a low area.",null),
+      ch("أعود فوراً دون نقاش","I go back immediately without discussion",3,"طاعة عمياء خطرة. من حقك وواجبك إيقاف عمل غير آمن وطلب التحقق.","Blind obedience is dangerous. You have the right and duty to stop unsafe work and ask for verification.",null),
+      ch("أعود لكن أكتم أنفي بيدي","I go back holding my nose",0,"لا حماية إطلاقاً من الغاز بهذه الطريقة.","That gives no protection from the gas at all.",null) ]),
+    nd("c","بعد خطوات، كاشفك يصرخ: 85 ppm. ماذا تفعل؟","A few steps later your detector screams: 85 ppm. What do you do?",[
+      ch("أهرب فوراً عكس الريح/جانبياً إلى نقطة التجمع وأفعّل الإنذار","I escape immediately upwind/crosswind to the muster point and raise the alarm",10,"صحيح، ونجوت بالحظ: 85 ppm قريبة من IDLH ‏(100). الدرس: الرائحة المختفية = ابتعاد فوري.","Correct, and lucky: 85 ppm is near the IDLH (100). Lesson: vanishing smell = move away at once.",null),
+      ch("أركض مع الريح لأن الطريق أقصر","I run downwind because the route is shorter",0,"لا. الركض مع الريح يبقيك داخل سحابة الغاز. عكس الريح أو جانبياً أولاً.","No. Running downwind keeps you inside the gas cloud. Upwind or crosswind first.",null),
+      ch("أتوقف لأتصل بالمشرف من مكاني","I stop to phone the supervisor from where I stand",2,"الإبلاغ مهم لكن بعد الخروج من الخطر. أخلِ أولاً ثم أبلغ.","Reporting matters, but after leaving danger. Evacuate first, then report.",null) ]) ]),
+
+sc("s03","زميل ساقط في حفرة","Colleague collapsed in a pit",
+  "ترى زميلك ساقطاً بلا حراك في حفرة صيانة عمقها متران قرب خط حامض. لا أحد غيرك قريب. كاشفك عند حافة الحفرة يقرأ 45 ppm.",
+  "You see your colleague motionless in a 2-metre maintenance pit near a sour line. Nobody else is near. Your detector at the pit edge reads 45 ppm.",
+  [ nd("a","ماذا تفعل أولاً؟","What do you do first?",[
+      ch("أفعّل الإنذار وأطلب فريق إنقاذ بـ SCBA، وأمنع أي دخول، وأحاول الإنقاذ من الخارج إن أمكن بأمان","Raise the alarm, call an SCBA rescue team, prevent entry, and attempt outside rescue only if safely possible",10,"صحيح. أغلب وفيات H2S منقذون غير مجهزين. الإنقاذ المنظم السريع ينقذ دون ضحية ثانية.","Correct. Most H2S deaths are unequipped rescuers. A fast organised rescue saves without a second victim.","b"),
+      ch("أنزل فوراً وأسحبه؛ كل ثانية مهمة","Climb down immediately and drag him out; every second counts",0,"هذا بالضبط كيف تحدث الوفيات المزدوجة. 45 ppm عند الحافة تعني أكثر داخل الحفرة.","This is exactly how double fatalities happen. 45 ppm at the edge means more inside the pit.","c"),
+      ch("أحبس أنفاسي وأنزل بسرعة","Hold my breath and climb down quickly",0,"حبس النفس لا يحمي؛ جهد السحب يجبرك على التنفس داخل الغاز.","Breath-holding does not protect; dragging effort forces you to breathe in the gas.","c") ]),
+    nd("b","وصل فريق الإنقاذ بـ SCBA وأخرج زميلك لهواء نقي؛ يتنفس بصعوبة. دورك الآن؟","The SCBA team extracted your colleague to fresh air; he is breathing with difficulty. Your role now?",[
+      ch("أساعد بالإسعاف الأولي حسب تدريبي، وأستدعي الطبابة، وأبقى للمراقبة والإفادة","Assist with first aid within my training, call medical help, and stay for monitoring and reporting",10,"صحيح. هواء نقي + إسعاف + طبابة فورية + مراقبة لأن الأعراض قد تتأخر.","Correct. Fresh air, first aid, immediate medical help, and monitoring because symptoms can be delayed.",null),
+      ch("أعود لعملي؛ انتهت مهمتي","Return to my work; my job is done",3,"قد تحتاجك الطبابة والتحقيق لمعرفة القراءات والتوقيت. ابقَ متاحاً.","Medical staff and investigators may need your readings and timing. Stay available.",null),
+      ch("أعطيه ماءً وأتركه يرتاح وحده","Give him water and leave him to rest alone",0,"لا. صعوبة التنفس بعد H2S حالة طبية عاجلة ومراقبة مستمرة.","No. Breathing difficulty after H2S is a medical emergency needing continuous monitoring.",null) ]),
+    nd("c","نزلتَ؛ بعد ثوانٍ دوار شديد وركبتاك تضعفان داخل الحفرة. ماذا يحدث غالباً؟","You climbed down; seconds later severe dizziness and your knees weaken inside the pit. What usually happens?",[
+      ch("أنهار بجانبه وتصبحان ضحيتين بانتظار فريق SCBA","I collapse beside him and you become two victims awaiting an SCBA team",10,"هذا هو السيناريو الواقعي المتكرر. لهذا الإنذار والفريق المجهز أولاً دائماً.","This is the repeated real-world scenario. That is why alarm and equipped team always come first.",null),
+      ch("أستعيد قوتي وأسحبه للخارج","I recover my strength and drag him out",0,"غير واقعي عند تركيزات تسبب الدوار والانهيار.","Unrealistic at concentrations causing dizziness and collapse.",null),
+      ch("أصعد وحدي بسهولة","I climb out alone easily",2,"قد لا تستطيع؛ وحتى إن صعدت، أضعت وقت الإنذار والإنقاذ المنظم.","You may not be able to; and even if you do, you wasted alarm and organised-rescue time.",null) ]) ]),
+
+sc("s04","تغيّرت الريح ونقطة التجمع","Wind shift and the muster point",
+  "انطلق إنذار عام. كيس الريح (windsock) يشير الآن باتجاه نقطة التجمع الرئيسية، أي أن الريح تدفع الغاز نحوها.",
+  "A general alarm sounds. The windsock now points toward the main muster point — wind is pushing gas toward it.",
+  [ nd("a","إلى أين تتوجه؟","Where do you head?",[
+      ch("إلى نقطة التجمع البديلة عكس الريح، وأبلغ عند الوصول","To the alternative upwind muster point, and report on arrival",10,"صحيح. لهذا توجد نقاط بديلة: التجمع مع الريح (downwind) قد يكون داخل السحابة.","Correct. That is why alternatives exist: mustering downwind may be inside the cloud.","b"),
+      ch("إلى نقطة التجمع الرئيسية كالعادة مهما كانت الريح","To the main muster point as usual regardless of wind",0,"العادة تقتل هنا. الريح تحدد الأمان لا العادة.","Habit kills here. Wind determines safety, not habit.","c"),
+      ch("أبقى في مكاني حتى يتضح الأمر","Stay where I am until things become clear",2,"البقاء قرب مصدر محتمل خطر. تحرك عكس الريح لمكان آمن معروف.","Staying near a possible source is dangerous. Move upwind to a known safe place.","c") ]),
+    nd("b","وصلت البديلة؛ العدّ ينقص شخصاً كان يعمل قرب المصدر. ماذا تفعل؟","At the alternative point, the headcount is one short — someone who was near the source. What do you do?",[
+      ch("أبلغ قائد الحادث فوراً باسمه وآخر موقع معروف، ولا أعود للبحث","Immediately inform the incident commander of his name and last known location; I do not go back to search",10,"صحيح. المعلومة الدقيقة لقائد الحادث + فريق SCBA، لا بحث فردي.","Correct. Precise information to the commander plus an SCBA team — no solo search.",null),
+      ch("أعود وحدي للبحث عنه بسرعة","Go back alone to search for him quickly",0,"لا. قد تصبح المفقود الثاني.","No. You may become the second missing person.",null),
+      ch("أنتظر؛ ربما ذهب لنقطة أخرى","Wait; perhaps he went to another point",3,"الانتظار دون إبلاغ يضيّع وقت الإنقاذ. أبلغ فوراً ودع القيادة تتحقق.","Waiting without reporting wastes rescue time. Report now and let command verify.",null) ]),
+    nd("c","في طريقك للرئيسية كاشفك يرتفع: 18 ثم 35 ppm. ماذا تفعل؟","On your way to the main point your detector climbs: 18 then 35 ppm. What do you do?",[
+      ch("أغيّر اتجاهي فوراً جانبياً ثم عكس الريح إلى البديلة","Immediately change direction crosswind then upwind to the alternative point",10,"صحيح. القراءة الصاعدة تأمرك بتغيير الطريق فوراً.","Correct. A rising reading orders an immediate route change.",null),
+      ch("أسرع أكثر نحو الرئيسية لأصل قبل أن يرتفع أكثر","Speed up toward the main point to arrive before it rises more",0,"أنت تركض داخل السحابة نحو تركيز أعلى.","You are running inside the cloud toward higher concentration.",null),
+      ch("أطفئ الكاشف لأنه يزعجني","Switch off the detector because it annoys me",0,"إطفاء الكاشف لا يطفئ الغاز. ممنوع وخطير.","Switching off the detector does not switch off the gas. Forbidden and dangerous.",null) ]) ]),
+
+sc("s05","دخول مكان مغلق","Confined-space entry",
+  "دخول خزان بتصريح مكان مغلق. قبل الدخول، قياس عند الفتحة: H2S ‏12 ppm، أكسجين طبيعي. فريقك جاهز والمراقب موجود.",
+  "Tank entry under a confined-space permit. Pre-entry test at the opening: H2S 12 ppm, oxygen normal. Your team and attendant are ready.",
+  [ nd("a","هل تدخل؟","Do you enter?",[
+      ch("لا؛ أوقف الدخول، أبلّغ، وأطلب تهوية وإعادة قياس وخطة حسب التصريح","No; stop entry, report, and require ventilation, re-testing and a plan per the permit",10,"صحيح. 12 ppm فوق حدود الدخول المعتادة؛ التصريح لا يبرر دخولاً بقراءة كهذه دون ضوابط إضافية معتمدة.","Correct. 12 ppm is above usual entry limits; a permit does not justify entry at this reading without approved extra controls.","b"),
+      ch("نعم، مع قناع هروب على ظهري","Yes, with an escape set on my back",0,"قناع الهروب للخروج فقط، لا ترخيص دخول لمنطقة ملوثة.","An escape set is for escape only, not a licence to enter a contaminated space.","c"),
+      ch("نعم بسرعة؛ المهمة قصيرة","Yes quickly; the task is short",0,"قصر المهمة لا يقلل خطر تركيز قد يرتفع فجأة داخل خزان.","A short task does not reduce the risk of a sudden rise inside a tank.","c") ]),
+    nd("b","بعد التهوية والعزل، القياسات المتكررة 0 ppm والتصريح أُعيد اعتماده. شرط إضافي قبل الدخول؟","After ventilation and isolation, repeated tests read 0 ppm and the permit is re-approved. One more condition before entry?",[
+      ch("مراقبة مستمرة أثناء الدخول + مراقب خارجي + وسيلة إنقاذ واتصال جاهزة","Continuous monitoring during entry + outside attendant + rescue means and communications ready",10,"صحيح. قياس قبل الدخول وحده لا يكفي؛ الظروف تتغير أثناء العمل.","Correct. Pre-entry testing alone is not enough; conditions change during work.",null),
+      ch("لا شيء؛ صفر يعني أماناً دائماً","Nothing; zero means permanent safety",0,"الصفر لحظة القياس فقط. بقايا أو تسرب قد يرفع القراءة فجأة.","Zero is only the moment of testing. Residue or a leak can raise it suddenly.",null),
+      ch("إطفاء الكاشف حتى لا يزعجنا","Switch off the detector so it does not disturb us",0,"ممنوع. المراقبة المستمرة شرط أساسي.","Forbidden. Continuous monitoring is essential.",null) ]),
+    nd("c","دخلتَ؛ في الداخل القراءة تقفز إلى 60 ppm. ماذا تفعل؟","You entered; inside, the reading jumps to 60 ppm. What do you do?",[
+      ch("أخرج فوراً بمساعدة المراقب/حبل الإنقاذ وأفعّل خطة الطوارئ","Exit immediately with attendant/retrieval help and activate the emergency plan",10,"صحيح، لكن الدخول أصلاً كان خطأ. الخروج الفوري عند أي قفزة.","Correct, but entry itself was the mistake. Immediate exit on any jump.",null),
+      ch("أكمل القياس الذي جئت لأجله","Finish the measurement I came for",0,"لا مهمة تستحق البقاء عند 60 ppm صاعدة.","No task justifies staying at a rising 60 ppm.",null),
+      ch("أنتظر لترى إن نزلت القراءة","Wait to see if the reading falls",0,"الانتظار داخل مكان مغلق بقراءة صاعدة قد يفقدك الوعي قبل الخروج.","Waiting in a confined space with a rising reading may cause collapse before exit.",null) ]) ]),
+
+sc("s06","قناع هروب أم SCBA؟","Escape set or SCBA?",
+  "إنذار عالٍ: 40 ppm في منطقة مضخات. زميلك داخل المنطقة يلوّح طالباً المساعدة ولا يستطيع المشي. معك قناع هروب فقط.",
+  "High alarm: 40 ppm in a pump area. Your colleague inside is waving for help and cannot walk. You only have an escape set.",
+  [ nd("a","ماذا تفعل؟","What do you do?",[
+      ch("أفعّل الإنذار وأطلب فريق SCBA فوراً، وأرشد زميلي بصوتي، ولا أدخل بقناع الهروب","Raise the alarm, call the SCBA team immediately, guide my colleague by voice, and do not enter with an escape set",10,"صحيح. قناع الهروب دقائق للخروج الشخصي، لا للإنقاذ. فريق SCBA هو الطريق.","Correct. An escape set gives minutes for personal escape, not rescue. The SCBA team is the way.","b"),
+      ch("ألبس قناع الهروب وأدخل لأسحبه","Don the escape set and go in to drag him out",0,"قد ينفد هواؤك أثناء السحب فتنهاران معاً. هذا سبب وفيات متكرر.","Your air may run out while dragging, collapsing both of you. A repeated cause of deaths.","c"),
+      ch("أعطيه قناع الهروب من بعيد برميه إليه","Throw him my escape set from a distance",3,"نية حسنة لكنه قد لا يصل أو لا يستطيع لبسه، وبقيتَ أنت بلا هروب. الإنذار والفريق أولاً.","Well meant, but it may not reach him or he may not don it, and you are left without escape. Alarm and team first.","c") ]),
+    nd("b","وصل فريق SCBA وسألك قائده: أين زميلك بالضبط وكم القراءة؟ إجابتك؟","The SCBA team arrives and its leader asks: exactly where is he and what was the reading? Your answer?",[
+      ch("أعطي الموقع الدقيق والقراءة والوقت واتجاه الريح باختصار واضح","Give the exact location, reading, time and wind direction briefly and clearly",10,"صحيح. معلومات دقيقة تختصر زمن الإنقاذ وتحمي الفريق.","Correct. Precise information shortens rescue time and protects the team.",null),
+      ch("أقول: هناك بالداخل، بسرعة!","Say: in there, hurry!",3,"العجلة دون موقع دقيق تضيّع دقائق بحث داخل الخطر.","Urgency without an exact location wastes search minutes inside danger.",null),
+      ch("أدخل معهم لأدلّهم","Go in with them to show the way",0,"لا دخول دون SCBA وتدريب وتصريح من قائد الحادث.","No entry without SCBA, training and incident-commander authorisation.",null) ]),
+    nd("c","دخلتَ بقناع الهروب؛ الهواء ينفد وأنت تسحب زميلك ببطء. الدرس؟","You entered with the escape set; air is running out as you drag him slowly. The lesson?",[
+      ch("قناع الهروب للهروب فقط؛ الإنقاذ لفريق SCBA مدرّب","Escape sets are for escape only; rescue belongs to a trained SCBA team",10,"بالضبط. معرفة حدود معداتك جزء من إنقاذ الأرواح.","Exactly. Knowing your equipment's limits is part of saving lives.",null),
+      ch("أحتاج قناع هروب أكبر للإنقاذ","I need a bigger escape set for rescue",0,"المشكلة ليست الحجم بل الدور والتدريب والفريق والخطة.","The issue is not size but role, training, team and plan.",null),
+      ch("السرعة وحدها كانت ستنجح","Speed alone would have worked",0,"الجهد يستهلك الهواء أسرع؛ السرعة تزيد المشكلة.","Effort consumes air faster; speed makes it worse.",null) ]) ])
+];
+
+SCENARIOS.push(
+sc("s07","إنذار ليلي في السكن","Night alarm at accommodation",
+  "الساعة ٢ فجراً: إنذار غاز في مجمع السكن قرب المنشأة. زميلك بالغرفة يقول: إنذار كاذب كالعادة، نم.",
+  "2 a.m.: a gas alarm at the accommodation camp near the facility. Your roommate says: false alarm as usual, sleep.",
+  [ nd("a","ماذا تفعل؟","What do you do?",[
+      ch("أنهض، أوقظه، وأتوجه لنقطة تجمع السكن عكس الريح حسب الخطة","Get up, wake him, and go to the camp muster point upwind per the plan",10,"صحيح. كل إنذار حقيقي حتى يثبت العكس من جهة مختصة. النوم خلال تسرب قاتل.","Correct. Every alarm is real until a competent authority proves otherwise. Sleeping through a leak is fatal.","b"),
+      ch("أنام؛ أغلب الإنذارات كاذبة","Sleep; most alarms are false",0,"حتى لو تكررت الكاذبة، الواحدة الحقيقية لا تنتظر. أخلِ ثم تحقق القيادة.","Even if false ones repeat, the real one will not wait. Evacuate, then command verifies.","c"),
+      ch("أفتح النافذة لأشمّ وأتأكد","Open the window to smell and check",0,"الشم لا يقيس، وفتح النافذة قد يدخل الغاز. أخلِ حسب الخطة.","Smell does not measure, and opening a window may let gas in. Evacuate per plan.","c") ]),
+    nd("b","في نقطة التجمع، شخص لم يصل من غرفة مجاورة. ماذا تفعل؟","At muster, one person from a neighbouring room has not arrived. What do you do?",[
+      ch("أبلغ مسؤول التجمع برقم الغرفة والاسم فوراً ولا أعود وحدي","Report the room number and name to the muster warden immediately and do not go back alone",10,"صحيح. بلاغ دقيق + فريق مجهز، لا عودة فردية لغرفة قد تكون ملوثة.","Correct. Precise report plus an equipped team — no solo return to a possibly contaminated room.",null),
+      ch("أعود لإيقاظه بنفسي","Go back to wake him myself",0,"قد تدخل منطقة غاز دون كاشف أو BA.","You may enter a gas area without detector or BA.",null),
+      ch("أفترض أنه عند صديق","Assume he is at a friend's room",3,"الافتراض دون إبلاغ قد يضيّع حياة. أبلغ ودع المسؤول يتحقق.","Assuming without reporting can cost a life. Report and let the warden verify.",null) ]),
+    nd("c","بقيتَ؛ بعد دقائق صداع ودوخة ورائحة قوية. ماذا تفعل الآن؟","You stayed; minutes later headache, dizziness and a strong smell. What now?",[
+      ch("أخرج فوراً عكس الريح لنقطة التجمع وأطلب تقييماً طبياً وأبلغ عن زميلي","Leave immediately upwind to muster, request medical assessment, and report my roommate",10,"صحيح لكن متأخر. الإخلاء عند أول إنذار كان سيجنبك التعرض.","Correct but late. Evacuating at the first alarm would have avoided exposure.",null),
+      ch("أستحم بماء بارد لأستعيد نشاطي","Take a cold shower to recover",0,"لا. البقاء داخل منطقة ملوثة يزيد الجرعة وقد يسبب انهياراً.","No. Staying in a contaminated area increases dose and may cause collapse.",null),
+      ch("أنتظر زوال الرائحة","Wait for the smell to disappear",0,"زوال الرائحة قد يعني شلل الشم لا زوال الغاز.","A disappearing smell may mean paralysed smell, not gone gas.",null) ]) ]),
+
+sc("s08","تسرب عند نقطة أخذ عينة","Leak at a sample point",
+  "أثناء أخذ عينة، صمام صغير يسرّب بصوت مسموع. كاشفك يقفز من 5 إلى 22 ppm خلال ثوانٍ.",
+  "While sampling, a small valve leaks audibly. Your detector jumps from 5 to 22 ppm in seconds.",
+  [ nd("a","أول تصرف؟","First action?",[
+      ch("أبتعد عكس الريح فوراً، أفعّل الإنذار، وأبلغ غرفة التحكم لإيقاف/عزل المصدر عن بعد إن أمكن","Move upwind immediately, raise the alarm, and inform the control room to stop/isolate the source remotely if possible",10,"صحيح. قراءة صاعدة سريعة = إخلاء وإبلاغ وعزل آمن، لا إصلاح يدوي داخل السحابة.","Correct. A fast-rising reading means evacuate, report, and safe isolation — no manual repair inside the cloud.","b"),
+      ch("أشدّ الصمام بيدي لإيقاف التسرب","Tighten the valve by hand to stop the leak",0,"يدك ووجهك عند المصدر بقراءة صاعدة؛ قد تقفز لتركيز مُسقط فجأة.","Your hand and face at the source with a rising reading; it can jump to a knockdown concentration.","c"),
+      ch("أصوّر التسرب بهاتفي للتوثيق أولاً","Photograph the leak with my phone for documentation first",2,"التوثيق بعد السلامة. ثواني التصوير داخل السحابة تعرّض إضافي.","Documentation after safety. Seconds of filming inside the cloud are extra exposure.","c") ]),
+    nd("b","غرفة التحكم عزلت الخط والقراءات تنخفض. متى تعود؟","Control isolated the line and readings are falling. When do you return?",[
+      ch("فقط بإذن رسمي وبعد قياسات تؤكد الأمان وخطة إصلاح بتصريح","Only with official permission, after measurements confirm safety and a permitted repair plan",10,"صحيح. انخفاض القراءة وحده لا يعني إذن عودة.","Correct. A falling reading alone is not permission to return.",null),
+      ch("فوراً ما دامت القراءة تنخفض","Immediately while the reading is falling",3,"قد يبقى غاز متجمع في منخفضات. انتظر تأكيداً وإذناً.","Gas may remain pooled in low spots. Wait for confirmation and permission.",null),
+      ch("بعد خمس دقائق بالضبط","After exactly five minutes",0,"لا توجد مدة سحرية؛ القياس والإذن هما الحكم.","There is no magic duration; measurement and permission govern.",null) ]),
+    nd("c","اقتربتَ؛ القراءة 70 ppm وتشعر بحرقة شديدة بالعينين. ماذا تفعل؟","You approached; reading 70 ppm with severe eye burning. What do you do?",[
+      ch("أنسحب فوراً عكس الريح وأطلب إسعافاً وتقييماً طبياً","Withdraw immediately upwind and request first aid and medical assessment",10,"صحيح. الانسحاب الفوري والطبابة؛ ولا محاولة إصلاح ثانية.","Correct. Immediate withdrawal and medical care; no second repair attempt.",null),
+      ch("أغمض عيني وأكمل شدّ الصمام باللمس","Close my eyes and finish tightening by feel",0,"فقدان الرؤية قرب تسرب صاعد وصفة لانهيار.","Loss of vision near a rising leak is a recipe for collapse.",null),
+      ch("أكتم نفسي وأشدّ بسرعة","Hold my breath and tighten quickly",0,"حبس النفس مع جهد ينهار بسرعة داخل الغاز.","Breath-holding under effort fails quickly inside gas.",null) ]) ]),
+
+sc("s09","زائر بلا كاشف","Visitor without a detector",
+  "زائر/مقاول جديد وصل لمنطقة حامضة دون كاشف شخصي ودون إحاطة سلامة، ويطلب مرافقتك بجولة سريعة.",
+  "A new visitor/contractor arrives at a sour area without a personal detector and without a safety briefing, asking you to escort a quick tour.",
+  [ nd("a","ماذا تفعل؟","What do you do?",[
+      ch("أوقفه عند نقطة آمنة، وأطلب كاشفاً مفحوصاً وإحاطة سلامة وتصريحاً قبل أي دخول","Stop him at a safe point and require a tested detector, safety briefing and authorisation before any entry",10,"صحيح. لا كاشف + لا إحاطة = لا دخول، مهما كانت الجولة قصيرة.","Correct. No detector + no briefing = no entry, however short the tour.","b"),
+      ch("أرافقه؛ كاشفي يكفي لنا نحن الاثنين","Escort him; my detector is enough for both of us",3,"قد يبتعد عنك أو يتأخر إنذارك عنه. كل شخص بكاشفه وإحاطته حسب إجراءات الموقع.","He may stray from you or your alarm may lag for him. Each person needs their own detector and briefing per site rules.","c"),
+      ch("أدعه يدخل وحده؛ المنطقة هادئة اليوم","Let him enter alone; the area is quiet today",0,"الهدوء الظاهر لا يقاس بالعين. ممنوع وخطير.","Apparent quiet cannot be judged by eye. Forbidden and dangerous.","c") ]),
+    nd("b","حصل على كاشف لكنه لا يعرف نقطة التجمع ولا معنى الإنذارات. قبل الدخول؟","He got a detector but does not know the muster point or alarm meanings. Before entry?",[
+      ch("إحاطة قصيرة واضحة: إنذار = إخلاء عكس الريح لنقطة التجمع، ومرافقته طوال الوقت","A clear short briefing: alarm = evacuate upwind to muster, and escort him throughout",10,"صحيح. المعدة دون معرفة التصرف لا تحمي.","Correct. Equipment without knowing the response does not protect.",null),
+      ch("الكاشف سيصرخ وسيفهم وحده","The detector will scream and he will figure it out",0,"عند الذعر، غير المُحاط قد يركض مع الريح أو يتجمد.","In panic, an unbriefed person may run downwind or freeze.",null),
+      ch("أعطيه خريطة وأتركه","Give him a map and leave him",2,"الخريطة لا تغني عن إحاطة ومرافقة حسب إجراءات الموقع.","A map does not replace briefing and escort per site procedures.",null) ]),
+    nd("c","دخل معك؛ انطلق إنذارك 15 ppm وهو تجمّد مكانه مذعوراً. ماذا تفعل؟","He entered with you; your alarm sounds at 15 ppm and he freezes in panic. What do you do?",[
+      ch("أوجّهه بصوت حازم واضح وأقوده عكس الريح لنقطة التجمع وأبلغ","Direct him in a firm clear voice, lead him upwind to muster, and report",10,"صحيح. قيادة هادئة حازمة تنقذ المذعور — وكان يجب ألا يدخل دون إحاطة أصلاً.","Correct. Calm firm leadership saves a panicked person — and he should never have entered unbriefed.",null),
+      ch("أتركه وأنجو بنفسي","Leave him and save myself",0,"لا. قُده معك ما دمت قادراً دون تعريض نفسك لخطر إضافي جسيم، وأبلغ فوراً.","No. Lead him with you while you can without grave extra risk, and report immediately.",null),
+      ch("أصرخ عليه بغضب ليتحرك","Shout angrily at him to move",3,"الغضب يزيد الذعر. أوامر قصيرة واضحة وهادئة أفضل.","Anger increases panic. Short, clear, calm commands work better.",null) ]) ]),
+
+sc("s10","فشل اختبار الكاشف الصباحي","Morning detector bump test fails",
+  "قبل الوردية، كاشفك فشل في bump test: لم يستجب لغاز الاختبار. الوردية تبدأ بعد ١٠ دقائق والمشرف مستعجل.",
+  "Before shift, your detector fails its bump test: no response to test gas. Shift starts in 10 minutes and the supervisor is in a hurry.",
+  [ nd("a","ماذا تفعل؟","What do you do?",[
+      ch("لا أستخدمه؛ أستبدله بكاشف مفحوص/معاير وأبلغ عن العطل وأوثّقه","Do not use it; replace it with a tested/calibrated detector, report and document the fault",10,"صحيح. كاشف فشل بالاختبار قد يصمت أثناء تسرب حقيقي. الاستبدال والإبلاغ واجب.","Correct. A detector that failed its test may stay silent during a real leak. Replace, report, document.","b"),
+      ch("أستخدمه؛ ربما غاز الاختبار منتهٍ","Use it; perhaps the test gas is expired",0,"ربما — ولهذا يُفحص ويُستبدل، لا يُغامر به في منطقة حامضة.","Perhaps — which is why it gets checked and replaced, not gambled with in a sour area.","c"),
+      ch("أطفئه وأعتمد على كاشفات زملائي","Switch it off and rely on colleagues' detectors",0,"قد تنفصل عنهم؛ كاشفك الشخصي خط دفاعك الأول.","You may become separated; your personal detector is your first line of defence.","c") ]),
+    nd("b","لا يوجد كاشف بديل فوراً. المشرف يقترح بدء العمل بمنطقة غير حامضة حتى يصل بديل. ردك؟","No spare detector is immediately available. The supervisor suggests starting in a non-sour area until one arrives. Your response?",[
+      ch("أوافق بشرط تأكيد أن المنطقة غير مصنفة حامضة وبقاءي خارج المناطق الحامضة حتى وصول البديل المفحوص","Agree provided the area is confirmed non-sour-classified and I stay out of sour areas until a tested spare arrives",10,"صحيح ومتوازن: عمل آمن دون مغامرة، وحدود واضحة.","Correct and balanced: safe work without gambling, with clear boundaries.",null),
+      ch("أرفض أي عمل اليوم بالكامل","Refuse all work today entirely",3,"إيقاف العمل الخطر حقك، لكن البديل الآمن المؤكد مقبول ومهني.","Stopping dangerous work is your right, but a confirmed safe alternative is acceptable and professional.",null),
+      ch("أدخل المنطقة الحامضة لدقائق فقط","Enter the sour area for just a few minutes",0,"الدقائق دون كاشف قد تكون كل ما يحتاجه تسرب.","Minutes without a detector may be all a leak needs.",null) ]),
+    nd("c","استخدمتَه؛ ظهراً تسرب حقيقي وكاشفك صامت بينما كاشفات الآخرين تصرخ. الدرس؟","You used it; at noon a real leak occurs and your detector is silent while others scream. The lesson?",[
+      ch("فشل bump test = كاشف خارج الخدمة حتى يُصلح ويُعاير ويُفحص","A failed bump test = detector out of service until repaired, calibrated and tested",10,"بالضبط. الاختبار الصباحي وُجد ليكشف هذا الصمت قبل أن يقتلك.","Exactly. The morning test exists to reveal this silence before it kills you.",null),
+      ch("الكاشفات لا يعتمد عليها أصلاً","Detectors cannot be relied on anyway",0,"الكاشف المفحوص والمعاير يعتمد عليه؛ المهمل لا.","A tested, calibrated detector can be relied on; a neglected one cannot.",null),
+      ch("أنفي كان سيكفيني","My nose would have been enough",0,"الشم يُشلّ. لهذا توجد الكاشفات والاختبارات.","Smell is paralysed. That is why detectors and tests exist.",null) ]) ]),
+
+sc("s11","اختصار عبر منطقة منخفضة","Shortcut through a low area",
+  "إنذار عالٍ وأنت تخلّي. طريق نقطة التجمع الآمن أطول، واختصار يعبر خندقاً/حفرة منخفضة يختصر ٣ دقائق.",
+  "High alarm and you are evacuating. The safe muster route is longer; a shortcut crosses a low ditch/pit saving 3 minutes.",
+  [ nd("a","أي طريق؟","Which route?",[
+      ch("الطريق الآمن عكس الريح متجنباً المنخفضات، مهما طال","The safe upwind route avoiding low areas, however long",10,"صحيح. H2S أثقل من الهواء ويتجمع بالمنخفضات؛ الاختصار قد يعبر أعلى تركيز.","Correct. H2S is heavier than air and pools in low areas; the shortcut may cross the highest concentration.","b"),
+      ch("الاختصار عبر الخندق؛ السرعة أهم","The ditch shortcut; speed matters most",0,"سرعة داخل تركيز عالٍ قد تعني انهياراً داخل الخندق بعيداً عن الأنظار.","Speed inside high concentration can mean collapse in the ditch, out of sight.","c"),
+      ch("أنتظر حتى يهدأ الإنذار ثم أعبر","Wait until the alarm quiets, then cross",2,"الانتظار قرب مصدر مجهول خطر، وسكوت الإنذار لا يعني زوال الغاز بالمنخفض.","Waiting near an unknown source is dangerous, and a quiet alarm does not mean gas left the low area.","c") ]),
+    nd("b","في الطريق الآمن رأيت زميلاً يتجه للاختصار المنخفض. ماذا تفعل؟","On the safe route you see a colleague heading for the low shortcut. What do you do?",[
+      ch("أناديه وأشير للطريق الآمن عكس الريح وأبلغ عند التجمع","Call out, signal the safe upwind route, and report at muster",10,"صحيح. تحذير من موقع آمن دون دخول المنخفض خلفه.","Correct. Warn from a safe position without entering the low area after him.",null),
+      ch("ألحقه داخل الخندق لأوقفه","Follow him into the ditch to stop him",0,"قد تنهاران معاً في الغاز المتجمع.","You may both collapse in pooled gas.",null),
+      ch("أتجاهله؛ قراره مسؤوليته","Ignore him; his decision is his responsibility",0,"تحذير بسيط قد ينقذ حياة. السلامة مسؤولية جماعية.","A simple warning can save a life. Safety is a shared responsibility.",null) ]),
+    nd("c","عبرتَ الخندق؛ كاشفك قفز 55 ppm ودوخة مفاجئة. تصرفك؟","You crossed the ditch; detector jumps to 55 ppm with sudden dizziness. Your action?",[
+      ch("أخرج من المنخفض فوراً نحو عكس الريح/الأعلى وأطلب مساعدة وطبابة","Get out of the low area immediately toward upwind/higher ground and call for help and medical care",10,"صحيح. الخروج من المنخفض فوراً — وكان تجنّبه أصلاً هو القرار الصحيح.","Correct. Leave the low area at once — avoiding it in the first place was the right call.",null),
+      ch("أجلس بالخندق حتى تزول الدوخة","Sit in the ditch until dizziness passes",0,"الجلوس حيث يتجمع الغاز يزيد الجرعة وقد يفقدك الوعي.","Sitting where gas pools increases dose and may cause unconsciousness.",null),
+      ch("أكمل الاختصار زحفاً","Continue the shortcut crawling",0,"الزحف يضع وجهك بأعلى تركيز قرب الأرض.","Crawling puts your face in the highest concentration near the ground.",null) ]) ]),
+
+sc("s12","قراءة صاعدة وضغط الإنتاج","Rising reading and production pressure",
+  "كاشفك 8 ppm ويرتفع ببطء قرب مضخة. المشرف يقول: أكمل المهمة، لم يصل الإنذار بعد، والإنتاج متأخر.",
+  "Your detector reads 8 ppm and slowly rising near a pump. The supervisor says: finish the task, no alarm yet, production is behind.",
+  [ nd("a","ردك وتصرفك؟","Your response and action?",[
+      ch("أوقف وأبتعد عكس الريح وأبلغ؛ اتجاه صاعد قرب مصدر يستحق تحقيقاً قبل أي إنذار","Stop, move upwind and report; a rising trend near a source deserves investigation before any alarm",10,"صحيح. الاتجاه الصاعد إنذار مبكر. حدود مرجعية معروفة تبدأ من 1–10 ppm؛ لا تنتظر الصراخ.","Correct. A rising trend is an early warning. Known reference limits start at 1–10 ppm; do not wait for screaming.","b"),
+      ch("أكمل حتى يطلق الإنذار عند 10 ثم أبتعد","Continue until the 10 ppm alarm, then move away",3,"أفضل من التجاهل، لكنك تستهلك هامش الأمان قرب مصدر صاعد.","Better than ignoring, but you are spending your safety margin near a rising source.","c"),
+      ch("أكمل المهمة كاملة؛ الإنتاج أولاً","Finish the whole task; production first",0,"لا إنتاج يستحق تعرضاً متصاعداً مجهول المصدر.","No production target justifies rising exposure from an unknown source.","c") ]),
+    nd("b","المشرف يضغط: أنت تبالغ. كيف تثبت موقفك مهنياً؟","The supervisor pushes: you are exaggerating. How do you hold your position professionally?",[
+      ch("أعرض القراءة والاتجاه بهدوء، وأطلب تقييماً/فحص مصدر، وأستخدم حق إيقاف العمل غير الآمن إن لزم","Calmly show the reading and trend, request assessment/source check, and use stop-work authority if needed",10,"صحيح. أرقام واتجاه وهدوء + حق إيقاف العمل: مهنية تحمي الجميع بمن فيهم المشرف.","Correct. Numbers, trend and calm plus stop-work authority: professionalism that protects everyone, including the supervisor.",null),
+      ch("أصرخ وأهدد بترك الموقع","Shout and threaten to leave site",3,"حقك بالإيقاف لا يحتاج صراخاً؛ الهدوء والأرقام أقوى.","Your stop-work right needs no shouting; calm and numbers are stronger.",null),
+      ch("أستسلم وأعود للعمل","Give in and return to work",0,"الاستسلام لضغط الإنتاج سبب معروف للحوادث.","Yielding to production pressure is a known cause of incidents.",null) ]),
+    nd("c","أكملتَ؛ القراءة قفزت فجأة 48 ppm وإنذار عالٍ. ماذا تفعل؟","You continued; the reading suddenly jumps to 48 ppm with a high alarm. What do you do?",[
+      ch("أخلي فوراً عكس الريح لنقطة التجمع وأبلغ وأطلب تقييماً طبياً إن ظهرت أعراض","Evacuate immediately upwind to muster, report, and request medical assessment if symptoms appear",10,"صحيح. القفزة المفاجئة هي بالضبط لماذا لا ننتظر الإنذار مع اتجاه صاعد.","Correct. The sudden jump is exactly why we do not wait for the alarm on a rising trend.",null),
+      ch("أنهي خطوة أخيرة بالمهمة ثم أخلي","Finish one last step of the task, then evacuate",0,"عند 48 ppm صاعدة، الخطوة الأخيرة قد تكون الأخيرة فعلاً.","At a rising 48 ppm, the last step could truly be the last.",null),
+      ch("أطفئ الإنذار وأراقب القراءة","Silence the alarm and watch the reading",0,"إسكات الإنذار والبقاء داخل الخطر ممنوع.","Silencing the alarm and staying in danger is forbidden.",null) ]) ])
+);
+
+function qq(qAr, qEn, optsAr, optsEn, answer) {
+  return { q: { ar: qAr, en: qEn }, options: { ar: optsAr, en: optsEn }, answer: answer };
+}
+const QUIZ = [
+  qq("لماذا يختفي H2S في الحفر والمنخفضات خطيراً؟","Why is H2S pooling in pits and low areas dangerous?",
+     ["لأنه أخف من الهواء","لأنه أثقل من الهواء فيتجمع بالمنخفضات","لأنه يذوب بالماء فقط"],
+     ["Because it is lighter than air","Because it is heavier than air and collects in low areas","Because it only dissolves in water"],1),
+  qq("اختفت رائحة البيض الفاسد فجأة. التفسير الأخطر؟","The rotten-egg smell suddenly disappears. The most dangerous explanation?",
+     ["زال الغاز حتماً","إجهاد/شلل حاسة الشم مع بقاء الغاز","تغيّرت الريح حتماً للأمان"],
+     ["The gas is certainly gone","Olfactory fatigue/paralysis while gas remains","Wind certainly changed to safety"],1),
+  qq("قيمة IDLH المعروفة لـ H2S؟","The well-known IDLH value for H2S?",
+     ["10 ppm","50 ppm","100 ppm"],["10 ppm","50 ppm","100 ppm"],2),
+  qq("عند إنذار منخفض (مثلاً 10 ppm) التصرف الصحيح؟","On a low alarm (e.g. 10 ppm), the correct action?",
+     ["إكمال المهمة بسرعة","إيقاف العمل والابتعاد عكس الريح والإبلاغ","إطفاء الكاشف"],
+     ["Finish the task quickly","Stop work, move upwind and report","Switch off the detector"],1),
+  qq("اتجاه الإخلاء الصحيح من تسرب؟","Correct evacuation direction from a leak?",
+     ["مع الريح (downwind)","عكس الريح (upwind) أو جانبياً ثم عكس الريح","نحو أقرب منخفض"],
+     ["Downwind","Upwind, or crosswind then upwind","Toward the nearest low area"],1),
+  qq("زميل ساقط في منطقة غاز وأنت بلا BA. أول تصرف؟","A colleague is down in a gas area and you have no BA. First action?",
+     ["الدخول وسحبه فوراً","حبس النفس والدخول","تفعيل الإنذار وطلب فريق SCBA ومنع الدخول"],
+     ["Enter and drag him out immediately","Hold your breath and enter","Raise the alarm, call the SCBA team, prevent entry"],2),
+  qq("قناع الهروب (escape set) يُستخدم لـ؟","An escape set is used for?",
+     ["الدخول والإنقاذ","الهروب الشخصي للخارج فقط","العمل الطويل بمنطقة ملوثة"],
+     ["Entry and rescue","Personal escape to outside only","Long work in a contaminated area"],1),
+  qq("كمامة غبار ضد H2S؟","A dust mask against H2S?",
+     ["تحمي جزئياً","لا تحمي إطلاقاً","تحمي حتى 50 ppm"],
+     ["Partially protects","Gives no protection at all","Protects up to 50 ppm"],1),
+  qq("قبل كل وردية، الكاشف الشخصي يحتاج؟","Before each shift, a personal detector needs?",
+     ["لا شيء","فحصاً وbump test ومعايرة حسب التعليمات","شحناً فقط"],
+     ["Nothing","Inspection, bump test and calibration per instructions","Charging only"],1),
+  qq("فشل bump test يعني؟","A failed bump test means?",
+     ["الكاشف خارج الخدمة حتى يُصلح ويُفحص","يُستخدم بحذر","غاز الاختبار هو المشكلة حتماً"],
+     ["Detector out of service until repaired and tested","Use it carefully","The test gas is certainly the problem"],0),
+  qq("نقطة التجمع الرئيسية أصبحت مع الريح (downwind). ماذا تفعل؟","The main muster point is now downwind. What do you do?",
+     ["أذهب إليها كالعادة","أذهب للبديلة عكس الريح وأبلغ","أبقى بمكاني"],
+     ["Go there as usual","Go to the upwind alternative and report","Stay where I am"],1),
+  qq("قياس قبل دخول خزان: 12 ppm. القرار؟","Pre-entry tank test: 12 ppm. Decision?",
+     ["الدخول بقناع هروب","إيقاف الدخول والتهوية وإعادة القياس والخطة","الدخول بسرعة لمهمة قصيرة"],
+     ["Enter with an escape set","Stop entry, ventilate, re-test and plan","Enter quickly for a short task"],1),
+  qq("قراءة 8 ppm وترتفع ببطء قرب مصدر. التصرف الأفضل؟","Reading 8 ppm slowly rising near a source. Best action?",
+     ["انتظار الإنذار عند 10","التوقف والابتعاد والإبلاغ؛ الاتجاه الصاعد إنذار مبكر","إكمال المهمة كاملة"],
+     ["Wait for the 10 ppm alarm","Stop, move away and report; a rising trend is an early warning","Finish the whole task"],1),
+  qq("أين يُلبس الكاشف الشخصي؟","Where is a personal detector worn?",
+     ["بالجيب","قرب منطقة التنفس","بالحقيبة"],
+     ["In a pocket","Near the breathing zone","In a bag"],1),
+  qq("هذا المدرب والشهادة التدريبية؟","This trainer and its training certificate?",
+     ["يغنيان عن تدريب معتمد","تدريبيان فقط ولا يغنيان عن تدريب معتمد وإجراءات موقع","يؤهلان وحدهما للعمل بمناطق H2S"],
+     ["Replace accredited training","Training only; they do not replace accredited training and site procedures","Alone qualify you to work in H2S areas"],1)
+];
+
+const H2S_CORE = { ALARM_THRESHOLDS, DECISION_SECONDS, PASS_PERCENT, alarmLevel, gradeQuiz,
+  scenarioMaxScore, validateScenarios, LESSONS, SCENARIOS, QUIZ, I18N };
+if (typeof globalThis !== "undefined") globalThis.H2S_CORE = H2S_CORE;
+if (typeof module !== "undefined" && module.exports) module.exports = H2S_CORE;
+
+/* ================= UI (browser only) ================= */
+if (typeof document !== "undefined") {
+const $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+let lang = store("h2s-lang") === "en" ? "en" : "ar";
+let activeTab = "learn";
+let best = { scen: 0, quiz: 0 };
+try { const b = JSON.parse(store("h2s-best") || "null"); if (b) best = { scen: b.scen || 0, quiz: b.quiz || 0 }; } catch (e) {}
+function saveBest() { store("h2s-best", JSON.stringify(best)); }
+function t() { return I18N[lang]; }
+function L(o) { return o[lang]; }
+
+function renderChrome() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t().title + " | H2S Safety Trainer";
+  $("appTitle").textContent = t().title;
+  $("appSub").textContent = t().sub;
+  $("langBtn").textContent = t().langBtn;
+  $("safetyBanner").innerHTML = t().banner;
+  $("footerNote").textContent = t().footer;
+  const bestPct = Math.max(best.scen, best.quiz);
+  $("statsRow").innerHTML =
+    stat(LESSONS.length, t().stats.lessons) + stat(SCENARIOS.length, t().stats.scenarios) +
+    stat(QUIZ.length, t().stats.questions) + stat(bestPct ? bestPct + "%" : t().noBest, t().stats.best);
+  $("tabs").innerHTML = ["learn", "scenarios", "detector", "quiz"].map(function (k) {
+    return '<button type="button" role="tab" class="tab" data-tab="' + k + '" aria-selected="' + (activeTab === k) + '">' + t().tabs[k] + "</button>";
+  }).join("");
+  document.querySelectorAll(".tab").forEach(function (el) {
+    el.addEventListener("click", function () { activeTab = el.dataset.tab; renderChrome(); showPanel(); });
+  });
+  showPanel();
+}
+function stat(n, l) { return '<div class="stat"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + "</div></div>"; }
+function showPanel() {
+  ["learn", "scenarios", "detector", "quiz"].forEach(function (k) {
+    $("panel-" + k).classList.toggle("active", activeTab === k);
+  });
+}
+
+/* ---- Learn ---- */
+function renderLearn() {
+  let html = '<div class="grid">';
+  LESSONS.forEach(function (les) {
+    html += '<article class="card"><div class="icon" aria-hidden="true">' + les.icon + '</div>' +
+      '<span class="tag">' + esc(L(les.tag)) + "</span><h3>" + esc(L(les.title)) + "</h3><ul>" +
+      L(les.body).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+    if (les.table) {
+      html += "<table><thead><tr><th>" + (lang === "ar" ? "الجهة" : "Body") + "</th><th>ppm</th><th>" +
+        (lang === "ar" ? "ملاحظة" : "Note") + "</th></tr></thead><tbody>" +
+        les.table.map(function (r) {
+          return "<tr><td>" + esc(r.src) + '</td><td class="ppm">' + esc(r.val) + "</td><td>" + esc(L(r.note)) + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    html += "</article>";
+  });
+  html += "</div>";
+  html += '<div class="card" style="margin-top:14px"><h3>' + (lang === "ar" ? "قاعدة ذهبية عند أي إنذار" : "Golden rule on any alarm") + "</h3>" +
+    '<div class="mnemonic"><span><b>1</b> ' + (lang === "ar" ? "أوقف العمل" : "Stop work") + '</span>' +
+    '<span><b>2</b> ' + (lang === "ar" ? "أخلِ عكس الريح" : "Evacuate upwind") + '</span>' +
+    '<span><b>3</b> ' + (lang === "ar" ? "نقطة التجمع والعدّ" : "Muster & headcount") + '</span>' +
+    '<span><b>4</b> ' + (lang === "ar" ? "أبلغ — لا إنقاذ دون SCBA" : "Report — no rescue without SCBA") + "</span></div></div>";
+  $("panel-learn").innerHTML = html;
+}
+
+/* ---- Scenarios ---- */
+const scenMaxTotal = SCENARIOS.reduce(function (a, s) { return a + scenarioMaxScore(s); }, 0);
+let scen = null; // {idx, nodeId, score, timer, left, answered, pending}
+function renderScenariosIntro() {
+  clearInterval(scen && scen.timer);
+  scen = null;
+  $("panel-scenarios").innerHTML = '<div class="card"><h3>🧭 ' + esc(t().tabs.scenarios.replace(/^[^ ]+ /, "")) + "</h3><p>" +
+    esc(t().scenIntro) + '</p><p><span class="scorepill">' + SCENARIOS.length + " × " +
+    (lang === "ar" ? "سيناريو" : "scenarios") + " · " + DECISION_SECONDS + "s</span></p>" +
+    '<div class="row"><button type="button" class="btn primary" id="startScen">' + esc(t().startScenarios) + "</button></div></div>";
+  $("startScen").addEventListener("click", function () {
+    scen = { idx: 0, nodeId: SCENARIOS[0].nodes[0].id, score: 0, timer: null, left: DECISION_SECONDS, answered: false, pending: null };
+    renderScenarioNode();
+  });
+}
+function currentNode() {
+  return SCENARIOS[scen.idx].nodes.find(function (n) { return n.id === scen.nodeId; });
+}
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+  return a;
+}
+function renderScenarioNode() {
+  const s = SCENARIOS[scen.idx], node = currentNode();
+  scen.answered = false; scen.left = DECISION_SECONDS; scen.pending = null;
+  const pct = Math.round((scen.idx / SCENARIOS.length) * 100);
+  $("panel-scenarios").innerHTML =
+    '<div class="card"><div class="scen-head"><span class="tag">' + esc(t().scenarioOf) + " " + (scen.idx + 1) + " / " + SCENARIOS.length +
+    '</span><span class="scorepill">' + esc(t().score) + ": <b>" + scen.score + "</b></span>" +
+    '<span class="scorepill">' + esc(t().timeLeft) + ': <b id="timeLeft">' + DECISION_SECONDS + "s</b></span></div>" +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    "<h3>" + esc(L(s.title)) + '</h3><div class="context">' + esc(L(s.context)) + "</div>" +
+    "<p><strong>" + esc(L(node.prompt)) + '</strong></p><div class="timerbar"><i id="timerFill" style="width:100%"></i></div>' +
+    '<div class="choices" id="choices"></div><div class="feedback" id="feedback" role="status"></div>' +
+    '<div class="row"><button type="button" class="btn primary" id="nextBtn" style="display:none"></button>' +
+    '<button type="button" class="btn ghost" id="restartScen">' + esc(t().restart) + "</button></div></div>";
+  const box = $("choices");
+  shuffled(node.choices).forEach(function (c) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "choice"; b.textContent = L(c.text);
+    b.addEventListener("click", function () { answerChoice(c, b); });
+    box.appendChild(b);
+  });
+  $("restartScen").addEventListener("click", renderScenariosIntro);
+  $("nextBtn").addEventListener("click", advanceScenario);
+  clearInterval(scen.timer);
+  scen.timer = setInterval(function () {
+    scen.left -= 0.2;
+    const fill = $("timerFill"), label = $("timeLeft");
+    if (!fill) { clearInterval(scen.timer); return; }
+    fill.style.width = Math.max(0, (scen.left / DECISION_SECONDS) * 100) + "%";
+    fill.classList.toggle("low", scen.left <= 8);
+    if (label) label.textContent = Math.max(0, Math.ceil(scen.left)) + "s";
+    if (scen.left <= 0) { clearInterval(scen.timer); if (!scen.answered) timeoutChoice(); }
+  }, 200);
+}
+function showFeedback(kind, title, body, pending) {
+  scen.answered = true; scen.pending = pending;
+  clearInterval(scen.timer);
+  const fb = $("feedback");
+  fb.className = "feedback show " + kind;
+  fb.innerHTML = "<strong>" + esc(title) + "</strong><br>" + esc(body);
+  const nb = $("nextBtn");
+  nb.style.display = "";
+  nb.textContent = (scen.idx === SCENARIOS.length - 1 && !pending) ? t().finish : t().next;
+  nb.focus();
+}
+function answerChoice(choice, btn) {
+  if (scen.answered) return;
+  scen.score += choice.points;
+  document.querySelectorAll(".choice").forEach(function (el) { el.disabled = true; });
+  btn.classList.add(choice.points >= 10 ? "correct" : "wrong");
+  const kind = choice.points >= 10 ? "good" : (choice.points > 0 ? "neutral" : "bad");
+  const title = (choice.points >= 10 ? t().correct : (choice.points > 0 ? t().partial : t().wrong)) +
+    " (+" + choice.points + ")";
+  showFeedback(kind, title, L(choice.feedback), choice.next);
+}
+function timeoutChoice() {
+  document.querySelectorAll(".choice").forEach(function (el) { el.disabled = true; });
+  const node = currentNode();
+  const recovery = SCENARIOS[scen.idx].nodes.find(function (n) { return n.id === "c"; });
+  showFeedback("bad", t().timeoutTitle + " (+0)", t().timeoutBody,
+    (node.id === "a" && recovery) ? "c" : null);
+}
+function advanceScenario() {
+  if (scen.pending) { scen.nodeId = scen.pending; renderScenarioNode(); return; }
+  if (scen.idx < SCENARIOS.length - 1) {
+    scen.idx++; scen.nodeId = SCENARIOS[scen.idx].nodes[0].id; renderScenarioNode(); return;
+  }
+  clearInterval(scen.timer);
+  const pct = Math.round((scen.score / scenMaxTotal) * 100);
+  if (pct > best.scen) { best.scen = pct; saveBest(); }
+  $("panel-scenarios").innerHTML = '<div class="card" style="text-align:center"><h3>🏁 ' + esc(t().scenDoneTitle) +
+    '</h3><p class="scorepill" style="display:inline-block">' + esc(t().score) + ": <b>" + scen.score + " / " + scenMaxTotal +
+    " (" + pct + "%)</b></p><p>" + esc(t().scenDoneBody) + "</p><p>" + esc(t().bestSaved) + "</p>" +
+    '<div class="row" style="justify-content:center"><button type="button" class="btn primary" id="againScen">' +
+    esc(t().restart) + "</button></div></div>";
+  scen = null;
+  $("againScen").addEventListener("click", renderScenariosIntro);
+  renderChrome();
+}
+
+/* ---- Detector simulator ---- */
+const det = { leak: 35, distance: 25, wind: 8, dir: "downwind", ppm: 0, trend: [], sound: false, audio: null, timer: null };
+function detTarget() {
+  const dirFactor = det.dir === "upwind" ? 0.04 : (det.dir === "crosswind" ? 0.35 : 1);
+  return det.leak * 2.2 * Math.exp(-det.distance / 28) * dirFactor / (1 + det.wind / 18);
+}
+function renderDetector() {
+  $("panel-detector").innerHTML =
+    '<div class="card"><h3>📟 ' + esc(t().detTitle) + "</h3><p>" + esc(t().detIntro) + "</p>" +
+    '<div class="detector-wrap"><div><div class="device" aria-label="detector">' +
+    '<div class="brandline"><span>H₂S</span><span>SIM-1</span></div>' +
+    '<div class="leds"><span class="led" id="ledG"></span><span class="led" id="ledA"></span><span class="led" id="ledR"></span></div>' +
+    '<div class="screen" id="detScreen"><div class="gas">H₂S</div><div class="reading" id="detReading">0</div>' +
+    '<div class="unit">ppm</div><div class="state" id="detState"></div></div>' +
+    '<div class="btns"><span>MODE</span><span>▲</span><span>▼</span></div></div>' +
+    '<canvas id="trend" width="640" height="260" aria-label="trend"></canvas><p style="color:var(--muted);font-size:13px">' + esc(t().trend) + "</p></div>" +
+    "<div>" +
+    ctl("leak", t().leak, 0, 100, det.leak, "%") +
+    ctl("distance", t().distance, 1, 100, det.distance, " " + t().metres) +
+    ctl("wind", t().wind, 0, 40, det.wind, " " + t().kmh) +
+    '<label class="ctl" for="dirSel">' + esc(t().windDir) + '</label><select id="dirSel">' +
+    '<option value="upwind">' + esc(t().upwind) + '</option><option value="crosswind">' + esc(t().crosswind) +
+    '</option><option value="downwind">' + esc(t().downwind) + "</option></select>" +
+    '<div class="gauge" aria-hidden="true"><div style="flex:10;background:var(--ok)"></div><div style="flex:10;background:var(--warn)"></div>' +
+    '<div style="flex:80;background:#ff7a1a"></div><div style="flex:50;background:var(--danger)"></div></div>' +
+    '<div class="legend"><span><span class="dot" style="background:var(--ok)"></span>&lt;10</span>' +
+    '<span><span class="dot" style="background:var(--warn)"></span>10–19 ' + esc(t().states.low) + "</span>" +
+    '<span><span class="dot" style="background:#ff7a1a"></span>20–99 ' + esc(t().states.high) + "</span>" +
+    '<span><span class="dot" style="background:var(--danger)"></span>≥100 IDLH</span></div>' +
+    '<div class="action-box" id="detAction" role="status"></div>' +
+    '<div class="row"><button type="button" class="btn" id="soundBtn">' + esc(det.sound ? t().soundOff : t().soundOn) + "</button></div>" +
+    '<div class="action-box"><strong>' + esc(t().bump) + ":</strong> " + esc(t().bumpBody) + "</div>" +
+    "</div></div></div>";
+  function ctl(id, label, min, max, val, unit) {
+    return '<label class="ctl" for="ctl-' + id + '">' + esc(label) + ': <span class="ctlval" id="val-' + id + '">' +
+      val + esc(unit) + '</span></label><input type="range" id="ctl-' + id + '" min="' + min + '" max="' + max + '" value="' + val + '">';
+  }
+  ["leak", "distance", "wind"].forEach(function (id) {
+    $("ctl-" + id).addEventListener("input", function (e) {
+      det[id] = Number(e.target.value);
+      const unit = id === "leak" ? "%" : (id === "distance" ? " " + t().metres : " " + t().kmh);
+      $("val-" + id).textContent = det[id] + unit;
+    });
+  });
+  $("dirSel").value = det.dir;
+  $("dirSel").addEventListener("change", function (e) { det.dir = e.target.value; });
+  $("soundBtn").addEventListener("click", function () {
+    det.sound = !det.sound;
+    if (det.sound && !det.audio) {
+      try { det.audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { det.audio = null; }
+    }
+    if (det.audio && det.audio.resume) det.audio.resume();
+    $("soundBtn").textContent = det.sound ? t().soundOff : t().soundOn;
+  });
+  clearInterval(det.timer);
+  det.timer = setInterval(detTick, 700);
+  detTick();
+}
+function beep(freq, dur) {
+  if (!det.sound || !det.audio) return;
+  try {
+    const o = det.audio.createOscillator(), g = det.audio.createGain();
+    o.frequency.value = freq; o.type = "square";
+    g.gain.setValueAtTime(0.04, det.audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, det.audio.currentTime + dur);
+    o.connect(g); g.connect(det.audio.destination);
+    o.start(); o.stop(det.audio.currentTime + dur);
+  } catch (e) {}
+}
+function detTick() {
+  const readingEl = $("detReading");
+  if (!readingEl) { clearInterval(det.timer); return; }
+  const target = detTarget();
+  const noise = target > 0.5 ? (Math.random() - 0.5) * Math.max(1, target * 0.14) : Math.random() * 0.4;
+  det.ppm = Math.max(0, det.ppm + (target - det.ppm) * 0.45 + noise);
+  const shown = det.ppm < 10 ? Math.round(det.ppm * 10) / 10 : Math.round(det.ppm);
+  const level = alarmLevel(det.ppm);
+  readingEl.textContent = shown;
+  $("detState").textContent = t().states[level];
+  $("detScreen").className = "screen" + (level === "normal" ? "" : " alarm-" + level);
+  $("ledG").className = "led" + (level === "normal" ? " on-green" : "");
+  $("ledA").className = "led" + (level === "low" ? " on-amber" : "");
+  $("ledR").className = "led" + ((level === "high" || level === "idlh") ? " on-red" : "");
+  const act = $("detAction");
+  act.className = "action-box" + (level === "normal" ? "" : " " + level);
+  act.textContent = t().actions[level];
+  if (level === "low") beep(880, 0.12);
+  if (level === "high" || level === "idlh") { beep(1320, 0.16); }
+  det.trend.push(det.ppm);
+  if (det.trend.length > 86) det.trend.shift();
+  drawTrend();
+}
+function drawTrend() {
+  const cv = $("trend"); if (!cv) return;
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const maxV = Math.max(120, Math.max.apply(null, det.trend.concat([0])) * 1.1);
+  [[10, "#ffb020"], [20, "#ff7a1a"], [100, "#ff4d4d"]].forEach(function (pair) {
+    const y = H - (pair[0] / maxV) * (H - 18) - 6;
+    ctx.strokeStyle = pair[1]; ctx.setLineDash([6, 5]); ctx.beginPath();
+    ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = pair[1]; ctx.font = "bold 20px sans-serif";
+    ctx.fillText(pair[0] + "", 8, y - 5);
+  });
+  ctx.strokeStyle = "#38b6ff"; ctx.lineWidth = 3; ctx.beginPath();
+  det.trend.forEach(function (v, i) {
+    const x = det.trend.length > 1 ? (i / (det.trend.length - 1)) * W : 0;
+    const y = H - (Math.min(v, maxV) / maxV) * (H - 18) - 6;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+/* ---- Quiz + certificate ---- */
+let quizName = "";
+function renderQuiz() {
+  let html = '<div class="card" id="quizCard"><h3>🎓 ' + esc(t().quizTitle) + "</h3><p>" + esc(t().quizIntro) + "</p>" +
+    '<label class="ctl" for="nameInput">' + esc(t().yourName) + '</label>' +
+    '<input type="text" id="nameInput" autocomplete="name" value="' + esc(quizName) + '"><div style="height:14px"></div>';
+  QUIZ.forEach(function (q, qi) {
+    html += '<div class="q"><h4>' + (qi + 1) + ". " + esc(L(q.q)) + "</h4>";
+    q.options[lang].forEach(function (opt, oi) {
+      html += '<label class="opt" data-q="' + qi + '" data-o="' + oi + '"><input type="radio" name="q' + qi +
+        '" value="' + oi + '"><span>' + esc(opt) + "</span></label>";
+    });
+    html += "</div>";
+  });
+  html += '<div class="row"><button type="button" class="btn primary" id="submitQuiz">' + esc(t().submitQuiz) +
+    '</button><button type="button" class="btn ghost" id="retryQuiz">' + esc(t().retryQuiz) + "</button></div>" +
+    '<div class="feedback" id="quizResult" role="status"></div></div>' +
+    '<div class="cert" id="cert"></div>' +
+    '<div class="row no-print" id="certActions" style="display:none;justify-content:center">' +
+    '<button type="button" class="btn primary" id="printCert">' + esc(t().printCert) + "</button></div>";
+  $("panel-quiz").innerHTML = html;
+  $("nameInput").addEventListener("input", function (e) { quizName = e.target.value; });
+  $("retryQuiz").addEventListener("click", renderQuiz);
+  $("submitQuiz").addEventListener("click", gradeAndShow);
+  $("printCert").addEventListener("click", function () { window.print(); });
+}
+function gradeAndShow() {
+  const answers = QUIZ.map(function (q, qi) {
+    const sel = document.querySelector('input[name="q' + qi + '"]:checked');
+    return sel ? Number(sel.value) : -1;
+  });
+  const res = gradeQuiz(answers, QUIZ);
+  document.querySelectorAll(".opt").forEach(function (el) {
+    const qi = Number(el.dataset.q), oi = Number(el.dataset.o);
+    el.classList.remove("correct", "wrong");
+    if (oi === QUIZ[qi].answer) el.classList.add("correct");
+    else if (answers[qi] === oi) el.classList.add("wrong");
+  });
+  if (res.percent > best.quiz) { best.quiz = res.percent; saveBest(); renderChrome(); }
+  const box = $("quizResult");
+  box.className = "feedback show " + (res.passed ? "good" : "bad");
+  box.innerHTML = "<strong>" + esc(res.passed ? t().passed : t().failed) + "</strong> — " +
+    res.correct + " / " + res.total + " (" + res.percent + "%)";
+  const cert = $("cert"), actions = $("certActions");
+  if (res.passed) {
+    const name = quizName.trim() || (lang === "ar" ? "متدرب" : "Trainee");
+    const date = new Date().toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB",
+      { year: "numeric", month: "long", day: "numeric" });
+    cert.innerHTML = "<h2>🏅 " + esc(t().certTitle) + "</h2><p>H2S Safety Trainer · " + esc(t().title) + "</p>" +
+      '<div class="name">' + esc(name) + "</div><p>" + esc(t().certBody) +
+      " <strong>" + res.percent + "%</strong> (" + res.correct + "/" + res.total + ").</p>" +
+      '<div class="seal">H₂S</div><p>' + esc(t().certDate) + ": " + esc(date) + "</p>" +
+      "<small>" + esc(t().certNote) + "</small>";
+    cert.classList.add("show");
+    actions.style.display = "flex";
+    cert.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    cert.classList.remove("show");
+    actions.style.display = "none";
+  }
+}
+
+/* ---- Init / language ---- */
+function renderAll() {
+  renderChrome(); renderLearn(); renderScenariosIntro(); renderDetector(); renderQuiz(); showPanel();
+}
+$("langBtn").addEventListener("click", function () {
+  lang = lang === "ar" ? "en" : "ar";
+  store("h2s-lang", lang);
+  renderAll();
+});
+renderAll();
+}
+</script>
+</body>
+</html>
